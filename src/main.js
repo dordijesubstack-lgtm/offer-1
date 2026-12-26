@@ -12,6 +12,26 @@ let ui = copy[lang]
 let modal = root.querySelector('dialog')
 let currentLook = -1
 let message = ''
+let mapRequested = false
+
+function loadMap(button, focus = false) {
+  mapRequested = true
+  const frame = document.createElement('iframe')
+  frame.title = button.dataset.title
+  frame.referrerPolicy = 'no-referrer'
+  frame.allowFullscreen = true
+  frame.src = button.dataset.loadMap
+  button.parentElement.replaceChildren(frame)
+  if (focus) frame.focus({ preventScroll: true })
+}
+
+function updateHeader() {
+  // Separate thresholds prevent the height change from toggling itself.
+  if (window.scrollY > 40) root.classList.add('scrolled')
+  else if (window.scrollY < 8) root.classList.remove('scrolled')
+}
+window.addEventListener('scroll', updateHeader, { passive: true })
+updateHeader()
 
 function changeLanguage(value, focus = false) {
   if (!Object.hasOwn(copy, value)) return
@@ -22,6 +42,7 @@ function changeLanguage(value, focus = false) {
   document.querySelector('meta[name=description]').content = profile.introduction[lang]
   root.innerHTML = render(lang)
   modal = root.querySelector('dialog')
+  if (mapRequested) loadMap(root.querySelector('[data-load-map]'))
   if (focus) root.querySelector(`[data-lang="${lang}"]`).focus({ preventScroll: true })
 }
 
@@ -122,11 +143,12 @@ root.addEventListener('click', (event) => {
   if (!target) return
   if (target.matches('.toggle')) {
     menu(target.getAttribute('aria-expanded') !== 'true')
-    if (target.getAttribute('aria-expanded') === 'true') root.querySelector('nav a').focus()
+    if (target.getAttribute('aria-expanded') === 'true') root.querySelector('nav a').focus({ preventScroll: true })
     return
   }
   menu(false)
   const data = target.dataset
+  if (data.loadMap) return loadMap(target, true)
   if (data.lang) {
     changeLanguage(data.lang, true)
     try {

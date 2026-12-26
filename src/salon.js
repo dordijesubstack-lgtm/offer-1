@@ -12,7 +12,8 @@ export const salon = {
     font: '"DM Sans", system-ui, sans-serif',
   },
   city: t('Belgrade, Serbia', 'Beograd, Srbija'),
-  address: t('', ''),
+  address: t('Trg Republike', 'Trg Republike'),
+  map: { query: 'Trg Republike, Belgrade, Serbia', zoom: 16, sample: true },
   headline: t(['Small details.', 'Big mood.'], ['Mali detalji.', 'Veliki utisak.']),
   introduction: t(
     'A quiet nail studio in Belgrade for thoughtful manicures, natural nails and playful details.',

@@ -58,7 +58,7 @@ for (const [width, height] of sizes) {
             .map((n) => n.className),
         )
       expect(overflow).toEqual([])
-      expect(await page.locator('a:not([href^="#"])').count()).toBe(0)
+      await expect(page.locator('a:not([href^="#"])')).toHaveClass('map-link')
       await expect(page.locator('dt')).toHaveText(salon.hours.map((h) => h.days[lang]))
       if (mobile) {
         await page.locator('.toggle').click()
@@ -142,3 +142,89 @@ test('keyboard focus and automated accessibility checks', async ({ page }) => {
     }
   }
 })
+
+for (const [width, height] of sizes) {
+  test(`sticky navigation and opt-in map at ${width}px`, async ({ page, context }) => {
+    await page.setViewportSize({ width, height })
+    // Keep the regression suite offline. Capture both real destinations before fulfilling locally.
+    const requests = []
+    await context.route('https://www.google.com/**', async (route) => {
+      requests.push(new URL(route.request().url()))
+      await route.fulfill({ contentType: 'text/html', body: '<main>Map fixture</main>' })
+    })
+    await page.goto('/')
+    const mobile = width <= 760
+    const header = page.locator('header')
+    const toggle = header.locator('.toggle')
+    const menu = header.locator('nav')
+    const initialHeight = (await header.boundingBox()).height
+    const frame = page.locator('.map iframe')
+    for (const id of Object.keys(copy.en.sections)) {
+      if (mobile) await toggle.click()
+      await menu.locator(`a[href="#${id}"]`).click()
+      await expect(page).toHaveURL(new RegExp('#' + id + '$'))
+      if (mobile) await expect(menu).toBeHidden()
+      const heading = page.locator(`#${id} h2`)
+      await expect(heading).toBeInViewport({ ratio: 1 })
+      await expect.poll(async () => (await header.boundingBox()).y).toBe(0)
+      const bar = await header.boundingBox()
+      expect((await heading.boundingBox()).y).toBeGreaterThanOrEqual(bar.height)
+      await expect(header.locator('.brand')).toBeInViewport({ ratio: 1 })
+      await expect(header.locator('.language')).toBeInViewport({ ratio: 1 })
+      if (mobile) {
+        await expect(toggle).toBeInViewport({ ratio: 1 })
+        expect(bar.height).toBeLessThan(initialHeight)
+      } else {
+        await expect(menu).toBeInViewport({ ratio: 1 })
+        expect(bar.height).toEqual(initialHeight)
+      }
+    }
+    if (mobile) {
+      await toggle.click()
+      await expect(menu).toBeVisible()
+      await toggle.click()
+      await expect(menu).toBeHidden()
+    }
+    await header.locator('[data-lang=sr]').click()
+    await expect(page.locator('#contact h2')).toHaveText(copy.sr.sections.contact)
+    await expect(header).toBeInViewport({ ratio: 1 })
+    const load = page.locator('[data-load-map]')
+    await expect(load).toHaveText(copy.sr.loadMap)
+    await expect(frame).toHaveCount(0)
+    await load.scrollIntoViewIfNeeded()
+    expect(requests).toHaveLength(0)
+    await load.click()
+    for (const [lang, locale] of [['sr', 'sr-Latn'], ['en', 'en']]) {
+      if (lang === 'en') await header.locator('[data-lang=en]').click()
+      const c = copy[lang]
+      await expect(frame).toHaveAttribute('title', `${c.sampleLocation} · ${salon.address[lang]}, ${salon.city[lang]}`)
+      await expect(page.locator('.map-info p')).toHaveText(c.sampleWarning.replace('{studio}', salon.brand.name))
+      await expect.poll(() => requests.filter(u => u.searchParams.get('hl') === locale).length).toBe(1)
+      const embed = requests.at(-1)
+      expect(embed.pathname).toBe('/maps')
+      expect(embed.searchParams.get('output')).toBe('embed')
+      expect(embed.searchParams.get('q')).toBe(salon.map.query)
+      expect(embed.searchParams.get('z')).toBe(String(salon.map.zoom))
+      expect(embed.searchParams.has('key')).toBe(false)
+      expect((await frame.boundingBox()).width).toBeLessThan(width)
+      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width)
+      await expect(page.locator('.map-link')).toHaveText(c.openMap)
+      if (mobile) {
+        const floating = page.locator('.dock button')
+        await expect(floating).toBeInViewport({ ratio: 1 })
+        await floating.click()
+        await expect(page.locator('dialog')).toContainText(c.demoNote)
+        await page.locator('[data-close]').click()
+      }
+    }
+    const popup = page.waitForEvent('popup')
+    await page.locator('.map-link').click()
+    const external = await popup
+    expect(new URL(external.url()).pathname).toBe('/maps/search/')
+    expect(new URL(external.url()).searchParams.get('query')).toBe(salon.map.query)
+    await external.close()
+    await header.locator('.brand').click()
+    await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(0)
+    await expect.poll(async () => (await header.boundingBox()).height).toBe(initialHeight)
+  })
+}

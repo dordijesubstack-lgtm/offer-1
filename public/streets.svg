@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 400" fill="none">
+  <!-- Decorative street pattern, independent of the map provider. -->
+  <defs>
+    <pattern id="blocks" width="192" height="132" patternUnits="userSpaceOnUse" patternTransform="rotate(28)">
+      <path fill="#dce7a3" opacity=".42" d="M6 6h48v52H6z"/>
+      <path stroke="#f7f6f0" stroke-width="6" d="M0 0H192V132H0ZM0 64h192M60 0v64m68 0v68M94 0v64"/>
+    </pattern>
+    <pattern id="lanes" width="156" height="120" patternUnits="userSpaceOnUse" patternTransform="rotate(-35)">
+      <path fill="#355b4a" opacity=".08" d="M3 64h92v52H3z"/>
+      <path stroke="#f7f6f0" stroke-width="6" d="M0 0h156v120H0ZM0 60h156M98 0v120M44 0v60"/>
+    </pattern>
+  </defs>
+  <path fill="url(#blocks)" d="M0 0h1200v400H0z"/>
+  <path fill="#e7ebe3" d="M202 400 730 0h470v400Z"/>
+  <path fill="url(#lanes)" d="M202 400 730 0h470v400Z"/>
+  <path d="M-30 360C140 150 72 135 310-20" stroke="#355b4a" stroke-opacity=".16" stroke-width="68"/>
+  <path d="M825 420 975 301l74 101M909-15l-66 62 49 68 86-62Z" fill="#dce7a3" opacity=".5"/>
+  <g stroke="#f7f6f0" stroke-width="12">
+    <path d="M-20 180 255 327 716-15M164 410l91-83L428-10M550 420 1200-30M1080 410 827 50 765-14M1214 138 1030 270l-65 150"/>
+    <circle cx="255" cy="327" r="24" fill="#e7ebe3"/>
+  </g>
+</svg>

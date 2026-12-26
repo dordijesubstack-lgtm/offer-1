@@ -24,6 +24,11 @@ export const copy = {
     hours: 'Opening hours',
     closed: 'Closed',
     location: 'Location',
+    sampleLocation: 'Sample location',
+    sampleWarning: 'This example location is not the address of {studio}.',
+    loadMap: 'Load interactive map',
+    openMap: 'Open in Google Maps',
+    mapPrivacy: 'Loading this map connects your browser to Google.',
     concept: 'Concept demo',
     notice:
       'LINIJA is a fictional studio. Services, pricing, location and hours are examples. No appointments are available.',
@@ -66,6 +71,11 @@ export const copy = {
     hours: 'Radno vreme',
     closed: 'Zatvoreno',
     location: 'Lokacija',
+    sampleLocation: 'Primer lokacije',
+    sampleWarning: 'Ovo je samo primer lokacije, a ne adresa studija {studio}.',
+    loadMap: 'Učitaj interaktivnu mapu',
+    openMap: 'Otvori u Google mapama',
+    mapPrivacy: 'Učitavanjem mape vaš pregledač se povezuje sa Google servisom.',
     concept: 'Demo prikaz',
     notice:
       'LINIJA je izmišljeni studio. Usluge, cene, lokacija i radno vreme su samo primeri. Zakazivanje nije moguće.',

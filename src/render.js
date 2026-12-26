@@ -36,8 +36,13 @@ export function render(lang) {
       : ''
   const heading = (label) => `<h2>${icon('star')}${label}</h2>`
   const lines = s.headline[lang]
+  const sample = demo || s.map.sample
+  const location = sample ? c.sampleLocation : c.location
+  const address = [s.address[lang], s.city[lang]].filter(Boolean).join(', ')
+  const mapQuery = encodeURIComponent(s.map.query || address)
+  const mapLang = lang === 'sr' ? 'sr-Latn' : 'en'
   return `<a href="#main" class="skip">${c.skip}</a>
-  <header id="top"><div class="wrap bar">
+  <header><div class="wrap bar">
     ${brand}
     <nav id="nav" aria-label="${c.menu}">${nav}</nav>
     <div class="language" role="group" aria-label="${c.language}">${icon('globe')}
@@ -101,8 +106,20 @@ export function render(lang) {
       ${heading(c.sections.contact)}
       <div class="contact-grid">
         <div class="choices">${shortcuts}${phone ? `<a href="${phone}">${c.call} ${escape(s.contact.phone)}</a>` : ''}</div>
-        <div><h3>${c.location}</h3><p>${local(s.city)}<br>${local(s.address)}</p></div>
+        <div><h3>${location}</h3><p>${escape(address)}</p></div>
         <div><h3>${c.hours}</h3><dl>${s.hours.map((row) => `<div><dt>${local(row.days)}</dt><dd>${escape(row.time || c.closed)}</dd></div>`).join('')}</dl></div>
+      </div>
+      <div class="map">
+        <div class="map-info">
+          <p>${icon('pin')}${sample ? escape(c.sampleWarning.replace('{studio}', s.brand.name)) : escape(address)}</p>
+          <a class="map-link" href="https://www.google.com/maps/search/?api=1&amp;query=${mapQuery}&amp;hl=${mapLang}"
+            target="_blank" rel="noopener noreferrer">${c.openMap}</a>
+        </div>
+        <div class="map-view">
+          <button class="primary" data-load-map="https://www.google.com/maps?q=${mapQuery}&amp;z=${s.map.zoom}&amp;hl=${mapLang}&amp;output=embed"
+            data-title="${location} · ${escape(address)}" aria-describedby="map-privacy">${c.loadMap}</button>
+          <p id="map-privacy">${c.mapPrivacy}</p>
+        </div>
       </div>
       ${demo ? `<p class="notice"><strong>${c.concept}.</strong> ${c.notice}</p>` : ''}
     </section>

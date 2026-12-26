@@ -43,6 +43,12 @@ Start from a copy of [src/salon.js](src/salon.js). Keep one profile per client, 
 | `contact.phone` | Optional verified international number beginning with +. |
 | `contact.instagram` | Optional verified HTTPS profile URL on instagram.com. |
 
+## Location and privacy
+
+Edit the translated `address` and `city` in `src/salon.js` for the text shown in Contact. Set `map.query` to the full place name and city or a latitude/longitude pair for both Google Maps actions. An empty query uses the displayed address. Adjust `map.zoom` for the neighbourhood view. Trg Republike is a sample location. After verifying a client's real address and pin, set `map.sample` to `false` in addition to switching to live mode. Demo mode always displays the sample warning.
+
+The street pattern is a local decorative SVG. The page only embeds Google Maps when the visitor selects the load button. Changing language after that reloads the embed for the selected language. Reloading the page resets the map choice. The separate link opens Google Maps in a new tab. Neither action requires an API key. Google controls its own labels and may use Cyrillic for some controls even when Serbian Latin is requested.
+
 ## Check before launch
 
 Keep `mode: 'demo'` while editing. This setting blocks outbound chat, telephone and social links, displays concept notices, adds a noindex directive to the static page and emits a restrictive robots.txt. Search directives do not make a public website private.
@@ -54,7 +60,7 @@ npx playwright install chromium
 npm test
 ```
 
-The browser install can be skipped when Chromium is already available at `/usr/bin/chromium` or via `CHROMIUM_PATH`. Tests cover offline link generation, invalid settings, bilingual message substitution and the production build. Playwright checks the demo in English and Serbian Latin at 360, 390, 768 and 1440 pixels, including images, overflow, gallery navigation, message copying, the sticky action, opening hours and keyboard focus. axe-core checks the page and dialogs. Browser tests assume the original demo profile and should be adapted for client-specific content. Test fixtures are never included in the production bundle.
+The browser install can be skipped when Chromium is already available at `/usr/bin/chromium` or via `CHROMIUM_PATH`. Tests cover offline link generation, invalid settings, bilingual message substitution and the production build. Playwright checks the demo in English and Serbian Latin at 360, 390, 768 and 1440 pixels, including images, overflow, gallery navigation, message copying, the sticky action, opening hours and keyboard focus. axe-core checks the page and dialogs. Map regression tests intercept Google requests to check the opt-in flow, target and locale without contacting Google. Check actual map tiles separately in a connected browser. Browser tests assume the original demo profile and should be adapted for client-specific content. Test fixtures are never included in the production bundle.
 
 After the salon has approved all content and verified every destination, set `mode: 'live'`, rebuild and inspect the output. This removes the demo notices and permits indexing. Verify chat destinations on a phone and desktop before publishing. Check the recipient, text and language without sending a message. A chat is an enquiry only.
 
